@@ -3,6 +3,7 @@ package intent
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"hash/fnv"
 	"os"
@@ -22,6 +23,13 @@ const testPGPort = 54331
 var testPool *pgxpool.Pool
 
 func TestMain(m *testing.M) {
+	flag.Parse()
+	if f := flag.Lookup("test.fuzz"); f != nil && f.Value.String() != "" {
+		os.Exit(m.Run())
+	}
+	if f := flag.Lookup("test.fuzzworker"); f != nil && f.Value.String() == "true" {
+		os.Exit(m.Run())
+	}
 	db, err := pgtest.Start(testPGPort, ledger.Migrate)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
